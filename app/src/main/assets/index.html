@@ -12,13 +12,13 @@ let l=0,r=0,seconds=600,interval=null,records=JSON.parse(localStorage.getItem('k
 const $=id=>document.getElementById(id);
 function render(){ $('left').textContent=l;$('right').textContent=r;$('total').textContent=l+r;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
 function persist(){localStorage.setItem('kettlebellRecords',JSON.stringify(records));}
-function history(){ $('history').innerHTML=records.length?records.map((x,i)=>'<div class="entry"><b>Результат '+(records.length-i)+'</b><br>Левая: '+x.l+' · Правая: '+x.r+' · Всего: <b>'+x.total+'</b><br><span class="muted">'+x.date+'</span></div>').join(''):'<p class="muted">Пока нет сохранённых результатов.</p>'; }
+function history(){ $('history').innerHTML=records.length?records.map((x,i)=>'<div class="entry"><b>Результат '+(records.length-i)+'</b><br>Левая: '+x.l+' · Правая: '+x.r+' · Всего: <b>'+x.total+'</b><br><span class="muted">'+x.date+'</span><br><button class="reset" data-delete="'+i+'" style="margin-top:8px">Удалить запись</button></div>').join(''):'<p class="muted">Пока нет сохранённых результатов.</p>'; document.querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.delete);records.splice(i,1);persist();history();}); }
 $('addLeft').onclick=()=>{l++;render()};$('addRight').onclick=()=>{r++;render()};$('resetLeft').onclick=()=>{l=0;render()};$('resetRight').onclick=()=>{r=0;render()};
 $('start').onclick=()=>{if(interval)return;interval=setInterval(()=>{if(seconds>0){seconds--;render()}else{clearInterval(interval);interval=null}},1000)};
 $('pause').onclick=()=>{clearInterval(interval);interval=null};$('timerReset').onclick=()=>{clearInterval(interval);interval=null;seconds=600;render()};
 $('save').onclick=()=>{records.unshift({l,r,total:l+r,date:new Date().toLocaleString('ru-RU')});persist();history();$('resultsTab').click()};
 $('counterTab').onclick=()=>{$('counters').classList.remove('hidden');$('results').classList.add('hidden');$('counterTab').classList.add('active');$('resultsTab').classList.remove('active')};
 $('resultsTab').onclick=()=>{$('results').classList.remove('hidden');$('counters').classList.add('hidden');$('resultsTab').classList.add('active');$('counterTab').classList.remove('active');history()};
-$('clearHistory').onclick=()=>{if(confirm('Удалить все сохранённые результаты?')){records=[];persist();history()}};
+$('clearHistory').onclick=()=>{records=[];persist();history()};
 render();history();
 </script></body></html>
